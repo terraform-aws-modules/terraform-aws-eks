@@ -892,6 +892,13 @@ variable "iam_role_attach_cni_policy" {
   nullable    = false
 }
 
+variable "iam_role_attach_ecr_pull_only_policy" {
+  description = "Whether to attach the `AmazonEC2ContainerRegistryPullOnly` IAM policy to the IAM role instead of `AmazonEC2ContainerRegistryReadOnly`. `AmazonEC2ContainerRegistryPullOnly` only allows pulling images (including through ECR pull through cache), without listing or describing repositories and images"
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "iam_role_additional_policies" {
   description = "Additional policies to be added to the IAM role"
   type        = map(string)
