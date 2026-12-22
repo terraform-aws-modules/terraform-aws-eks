@@ -162,6 +162,7 @@ data "aws_iam_policy_document" "controller" {
 
     actions = [
       "ec2:TerminateInstances",
+      "ec2:RebootInstances",
       "ec2:DeleteLaunchTemplate"
     ]
 
