@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [21.31.0](https://github.com/terraform-aws-modules/terraform-aws-eks/compare/v21.30.2...v21.31.0) (2026-12-22)
+
+### Features
+
+* Update Karpenter controller IAM permissions for 1.15+ instance reboot (node repair) ([#3776](https://github.com/terraform-aws-modules/terraform-aws-eks/issues/3776)) ([2122815](https://github.com/terraform-aws-modules/terraform-aws-eks/commit/212281531409c011520ce8a3f76a0d5a869c6641))
+
 ## [21.30.2](https://github.com/terraform-aws-modules/terraform-aws-eks/compare/v21.30.1...v21.30.2) (2026-11-17)
 
 ### Bug Fixes
