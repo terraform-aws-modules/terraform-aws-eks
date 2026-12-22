@@ -816,13 +816,20 @@ resource "aws_iam_role_policy_attachment" "custom" {
 # EKS Addons
 ################################################################################
 
+locals {
+  # Referenced through a local so that `data.aws_eks_addon_version.this` does not depend directly on the cluster.
+  # Terraform defers reading a data source that directly references a managed resource with pending changes,
+  # which would leave every addon without an explicit `addon_version` as `(known after apply)` on any cluster update
+  cluster_version = try(aws_eks_cluster.this[0].version, null)
+}
+
 data "aws_eks_addon_version" "this" {
   for_each = var.addons != null && local.create && !local.create_outposts_local_cluster ? var.addons : {}
 
   region = var.region
 
   addon_name         = coalesce(each.value.name, each.key)
-  kubernetes_version = coalesce(var.kubernetes_version, aws_eks_cluster.this[0].version)
+  kubernetes_version = coalesce(var.kubernetes_version, local.cluster_version)
   most_recent        = each.value.most_recent
 }
 
