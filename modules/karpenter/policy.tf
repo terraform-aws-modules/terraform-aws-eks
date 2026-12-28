@@ -180,6 +180,90 @@ data "aws_iam_policy_document" "controller" {
   }
 
   statement {
+    sid       = "AllowScopedReplaceRootVolume"
+    resources = ["arn:${local.partition}:ec2:${local.region}:*:instance/*"]
+    actions   = ["ec2:CreateReplaceRootVolumeTask"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/kubernetes.io/cluster/${var.cluster_name}"
+      values   = ["owned"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "aws:ResourceTag/karpenter.sh/nodepool"
+      values   = ["*"]
+    }
+  }
+
+  statement {
+    sid = "AllowReplaceRootVolumeResources"
+    resources = [
+      "arn:${local.partition}:ec2:${local.region}::image/*",
+      "arn:${local.partition}:ec2:${local.region}:${local.account_id}:volume/*"
+    ]
+    actions = ["ec2:CreateReplaceRootVolumeTask"]
+  }
+
+  statement {
+    sid       = "AllowScopedReplaceRootVolumeTaskWithTags"
+    resources = ["arn:${local.partition}:ec2:${local.region}:${local.account_id}:replace-root-volume-task/*"]
+    actions   = ["ec2:CreateReplaceRootVolumeTask"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/kubernetes.io/cluster/${var.cluster_name}"
+      values   = ["owned"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/eks:eks-cluster-name"
+      values   = [var.cluster_name]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "aws:RequestTag/karpenter.sh/nodepool"
+      values   = ["*"]
+    }
+  }
+
+  statement {
+    sid = "AllowScopedReplaceRootVolumeTaskTagging"
+    resources = [
+      "arn:${local.partition}:ec2:${local.region}:${local.account_id}:replace-root-volume-task/*",
+      "arn:${local.partition}:ec2:${local.region}:${local.account_id}:volume/*"
+    ]
+    actions = ["ec2:CreateTags"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/kubernetes.io/cluster/${var.cluster_name}"
+      values   = ["owned"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/eks:eks-cluster-name"
+      values   = [var.cluster_name]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "ec2:CreateAction"
+      values   = ["CreateReplaceRootVolumeTask"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "aws:RequestTag/karpenter.sh/nodepool"
+      values   = ["*"]
+    }
+  }
+
+  statement {
     sid       = "AllowRegionalReadActions"
     resources = ["*"]
     actions = [
@@ -194,7 +278,9 @@ data "aws_iam_policy_document" "controller" {
       "ec2:DescribeInstanceStatus",
       "ec2:DescribeSpotPriceHistory",
       "ec2:DescribeSubnets",
-      "ec2:DescribePlacementGroups"
+      "ec2:DescribePlacementGroups",
+      "ec2:DescribeReplaceRootVolumeTasks",
+      "ec2:DescribeSnapshots"
     ]
 
     condition {
